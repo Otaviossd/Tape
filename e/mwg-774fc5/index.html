@@ -30,13 +30,15 @@ h2 small{font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}
 .th{position:relative;aspect-ratio:9/16;background:linear-gradient(160deg,#16211f,#0F2E2B);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .th img,.th video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 .th .ph{position:relative;color:rgba(255,255,255,.55);font-size:13px;font-weight:500;text-align:center;padding:16px}
-.th.land{aspect-ratio:16/10}
+.th.land{aspect-ratio:16/9}
+.vg.wide .vc{width:100%;max-width:860px}
 .vb{padding:14px 16px 16px}
 .vb b{display:block;font-size:16px;font-weight:600;letter-spacing:-.01em}
 .vb span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
 .dl{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;border-radius:999px;border:0;background:var(--ink);color:#fff;font:600 14.5px Inter,sans-serif;text-decoration:none;cursor:pointer}
 .dl:hover{background:var(--deep)}
-.dl.off{background:var(--paper2);color:var(--muted);cursor:default}
+.vb .dl{display:flex;margin-top:12px;font-size:14.5px;color:inherit}
+.vb .dl.off{background:var(--paper2);color:var(--muted);cursor:default}
 .dl svg{width:17px;height:17px}
 .pg{columns:4 150px;column-gap:10px}
 .pg button{display:block;width:100%;margin:0 0 12px;padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--paper2);cursor:zoom-in;break-inside:avoid;position:relative}
@@ -73,6 +75,7 @@ footer a{color:var(--ink);text-decoration:none;font-weight:500}
 
   <div id="home" class="view">
     <div class="cats">
+      <button class="cat" data-go="partido"><img alt="" src="p01.jpg" style="object-position:45% center"><span><b>Partido</b><i>Video del partido</i></span></button>
       <button class="cat" data-go="comerciales"><img alt="" src="c01.jpg"><span><b>Comerciales</b><i id="nCom"></i></span></button>
       <button class="cat" data-go="comitiva"><img alt="" src="k01.jpg"><span><b>Comitiva</b><i>Conferencia de prensa</i></span></button>
       <button class="cat" data-go="llegada"><img alt="" src="j01.jpg"><span><b>Llegada</b><i>Llegada de los jugadores</i></span></button>
@@ -83,6 +86,12 @@ footer a{color:var(--ink);text-decoration:none;font-weight:500}
     <button class="back" data-go="">&#8249; Volver</button>
     <h2>Comerciales</h2>
     <div class="vg" id="comerciales"></div>
+  </div>
+
+  <div id="v-partido" class="view" hidden>
+    <button class="back" data-go="">&#8249; Volver</button>
+    <h2>Partido</h2>
+    <div class="vg wide" id="partido"></div>
   </div>
 
   <div id="v-llegada" class="view" hidden>
@@ -124,6 +133,9 @@ const COBERTURA = [
   { title: 'Comitiva', sub: 'Conferencia de prensa', drive: 'https://drive.google.com/file/d/1W_BssXILErj8xLEqHEdiuwsELbvXmkcf/view?usp=drivesdk', poster: 'k01.jpg', preview: 'k01.mp4' },
 ];
 // Fotos: un objeto por foto. src = imagen liviana para mostrar; drive = original para descargar (opcional)
+const PARTIDO = [
+  { title: 'Video del partido', sub: 'Video principal \u00b7 horizontal', drive: '', poster: 'p01.jpg', preview: 'p01.mp4' },
+];
 const LLEGADA = [
   { title: 'Llegada de los jugadores', sub: 'Video', file: 'llegada-jugadores-mwg.mp4', poster: 'j01.jpg', preview: 'j01.mp4' },
 ];
@@ -197,6 +209,7 @@ function card(v, land){
 }
 document.getElementById('comerciales').innerHTML = COMERCIALES.map(v => card(v)).join('');
 document.getElementById('cobertura').innerHTML = COBERTURA.map(v => card(v)).join('');
+document.getElementById('partido').innerHTML = PARTIDO.map(v => card(v, 1)).join('');
 document.getElementById('llegada').innerHTML = LLEGADA.map(v => card(v)).join('');
 document.getElementById('nCom').textContent = COMERCIALES.length + (COMERCIALES.length === 1 ? ' video' : ' videos');
 if(FOTOS.length){
