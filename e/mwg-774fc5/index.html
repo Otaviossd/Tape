@@ -31,7 +31,7 @@ h2 small{font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}
 .th img,.th video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 .th .ph{position:relative;color:rgba(255,255,255,.55);font-size:13px;font-weight:500;text-align:center;padding:16px}
 .th.land{aspect-ratio:16/9}
-.vg.wide .vc{width:100%;max-width:860px}
+.vg.wide .vc:first-child{width:100%;max-width:860px}
 .vb{padding:14px 16px 16px}
 .vb b{display:block;font-size:16px;font-weight:600;letter-spacing:-.01em}
 .vb span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
@@ -75,9 +75,10 @@ footer a{color:var(--ink);text-decoration:none;font-weight:500}
 
   <div id="home" class="view">
     <div class="cats">
-      <button class="cat" data-go="partido"><img alt="" src="p01.jpg" style="object-position:45% center"><span><b>Partido</b><i>Video del partido</i></span></button>
+      <button class="cat" data-go="partido"><img alt="" src="p01.jpg" style="object-position:45% center"><span><b>Partido</b><i>Horizontal y vertical</i></span></button>
       <button class="cat" data-go="comerciales"><img alt="" src="c01.jpg"><span><b>Comerciales</b><i id="nCom"></i></span></button>
       <button class="cat" data-go="comitiva"><img alt="" src="k01.jpg"><span><b>Comitiva</b><i>Conferencia de prensa</i></span></button>
+      <button class="cat" data-go="cena"><img alt="" src="h01.jpg"><span><b>Cena</b><i>Cena de los jugadores en el hotel</i></span></button>
       <button class="cat" data-go="llegada"><img alt="" src="j01.jpg"><span><b>Llegada</b><i>Llegada de los jugadores</i></span></button>
     </div>
   </div>
@@ -92,6 +93,12 @@ footer a{color:var(--ink);text-decoration:none;font-weight:500}
     <button class="back" data-go="">&#8249; Volver</button>
     <h2>Partido</h2>
     <div class="vg wide" id="partido"></div>
+  </div>
+
+  <div id="v-cena" class="view" hidden>
+    <button class="back" data-go="">&#8249; Volver</button>
+    <h2>Cena en el hotel</h2>
+    <div class="vg" id="cena"></div>
   </div>
 
   <div id="v-llegada" class="view" hidden>
@@ -135,6 +142,10 @@ const COBERTURA = [
 // Fotos: un objeto por foto. src = imagen liviana para mostrar; drive = original para descargar (opcional)
 const PARTIDO = [
   { title: 'Video del partido', sub: 'Video principal \u00b7 horizontal', drive: 'https://drive.google.com/file/d/1kQVpBoBsWfz5mkhIOrw-INLkNcE8zNS_/view?usp=drivesdk', poster: 'p01.jpg', preview: 'p01.mp4' },
+  { title: 'Video del partido', sub: 'Versi\u00f3n vertical', drive: 'https://drive.google.com/file/d/1PanTJEubaUiqXhOHr-lvmganY7U8ARtj/view?usp=drivesdk', poster: 'p02.jpg', preview: 'p02.mp4' },
+];
+const CENA = [
+  { title: 'Cena de los jugadores', sub: 'Hotel', drive: 'https://drive.google.com/file/d/15pm5NQcMnWZDtWTrx-DFg2bNP72A8hG7/view?usp=drivesdk', poster: 'h01.jpg', preview: 'h01.mp4' },
 ];
 const LLEGADA = [
   { title: 'Llegada de los jugadores', sub: 'Video', file: 'llegada-jugadores-mwg.mp4', poster: 'j01.jpg', preview: 'j01.mp4' },
@@ -209,7 +220,8 @@ function card(v, land){
 }
 document.getElementById('comerciales').innerHTML = COMERCIALES.map(v => card(v)).join('');
 document.getElementById('cobertura').innerHTML = COBERTURA.map(v => card(v)).join('');
-document.getElementById('partido').innerHTML = PARTIDO.map(v => card(v, 1)).join('');
+document.getElementById('partido').innerHTML = PARTIDO.map((v, i) => card(v, i === 0)).join('');
+document.getElementById('cena').innerHTML = CENA.map(v => card(v)).join('');
 document.getElementById('llegada').innerHTML = LLEGADA.map(v => card(v)).join('');
 document.getElementById('nCom').textContent = COMERCIALES.length + (COMERCIALES.length === 1 ? ' video' : ' videos');
 if(FOTOS.length){
