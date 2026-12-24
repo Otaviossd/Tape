@@ -415,6 +415,7 @@ function bindAct(kind,it,el,close){
 function lightbox(kind,it){
   const link=it.finalLink||'', fp=kind==='video'?(it.filePath||''):'', title=it.title||(kind==='video'?'Video':'Post');
   const id=driveId(link);
+  const lock=!!(data&&data.plan&&data.plan.dlLock);
   const src=fp?fileUrl(fp):'';
   const dlUrl=id?'https://drive.usercontent.google.com/download?id='+id+'&export=download&confirm=t':'';
   const el=document.createElement('div'); el.className='lb'; el.setAttribute('role','dialog'); el.setAttribute('aria-label',title);
@@ -422,11 +423,11 @@ function lightbox(kind,it){
   const hasLink=!!safeHref(link);
   el.innerHTML='<div class="lbtop"><b>'+esc(title)+'</b><button data-a="x" aria-label="Cerrar">&times;</button></div>'
    +'<div class="lbstage"><div class="lbbox">'+(thumb?'<img class="lbposter" alt="" src="'+thumb+'" onerror="this.remove()">':'')+'<div class="lbspin"></div></div></div>'
-   +'<div class="lbbot">'+(it.caption?'<div class="lbcap"><b>Leyenda del post</b><div>'+esc(it.caption)+'</div></div>':'')+'<div class="lbact">'+actHtml(kind,it,false)+'</div><div class="lbsec">'+(id?'<button data-a="dl">Descargar</button>':'')+(hasLink?'<button data-a="drive">'+(id?'Abrir en Drive':'Abrir enlace')+'</button>':'')+'</div></div>';
+   +'<div class="lbbot">'+(it.caption?'<div class="lbcap"><b>Leyenda del post</b><div>'+esc(it.caption)+'</div></div>':'')+'<div class="lbact">'+actHtml(kind,it,false)+'</div><div class="lbsec">'+(lock?'<span style="font-size:13px;opacity:.7">Descarga disponible pr\u00f3ximamente.</span>':(id?'<button data-a="dl">Descargar</button>':'')+(hasLink?'<button data-a="drive">'+(id?'Abrir en Drive':'Abrir enlace')+'</button>':''))+'</div></div>';
   const prevFocus=document.activeElement;
   const close=()=>{el.remove();document.body.style.overflow='';document.removeEventListener('keydown',key); if(prevFocus&&prevFocus.focus) try{prevFocus.focus()}catch(_){} render();};
   const key=e=>{if(e.key==='Escape')close()};
-  el.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.a; if(a==='x') close(); if(a==='drive'&&hasLink) window.open(pagesOf(link)[0]||link,'_blank','noopener'); if(a==='dl'&&dlUrl) window.open(dlUrl,'_blank','noopener');});
+  el.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.a; if(a==='x') close(); if(lock) return; if(a==='drive'&&hasLink) window.open(pagesOf(link)[0]||link,'_blank','noopener'); if(a==='dl'&&dlUrl) window.open(dlUrl,'_blank','noopener');});
   document.addEventListener('keydown',key);
   document.body.style.overflow='hidden';
   document.body.appendChild(el);
@@ -461,6 +462,7 @@ function lightbox(kind,it){
   }
   if(!id&&!fp){ killSpin(); return; }
   const useFrame=()=>{ if(fp){ killSpin(); box.insertAdjacentHTML('beforeend','<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;padding:24px;text-align:center;font-size:14px">No se pudo reproducir. Usa Descargar.</div>'); return; } if(!el.isConnected||box.querySelector('iframe')) return; const f=document.createElement('iframe'); f.src='https://drive.google.com/file/d/'+id+'/preview'; f.allow='autoplay; fullscreen'; f.allowFullscreen=true; f.onload=()=>{killSpin(); const po=box.querySelector('.lbposter'); if(po) setTimeout(()=>po.remove(),400)}; const v=box.querySelector('video'); if(v){ v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } const u=box.querySelector('.lbui'); if(u) u.remove(); box.classList.remove('paused'); box.appendChild(f); };
+  if(lock&&id&&!fp){ useFrame(); return; }
   const v=document.createElement('video'); v.controls=false; v.playsInline=true; v.setAttribute('playsinline',''); v.preload='auto'; v.autoplay=true;
   v.src=fp?src:'https://drive.usercontent.google.com/download?id='+id+'&export=download&confirm=t';
   let ok=false;
