@@ -21,6 +21,11 @@ header{padding:30px 0 6px;display:flex;justify-content:center}
 .hero{padding:40px 0 26px;text-align:center}
 .tg{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin-bottom:12px}
 h1{font-weight:500;font-size:clamp(38px,9vw,56px);letter-spacing:-.045em;line-height:1}
+.vc+.vc{margin-top:18px}
+.th.ph{display:flex;align-items:center;justify-content:center;aspect-ratio:16/9}
+.th.ph img{position:static;width:100%;height:auto;display:block}
+.th.ph .tx{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.6);font-size:13px;font-weight:500;text-align:center;padding:16px;z-index:0}
+.th.ph img{position:relative;z-index:1}
 .vc{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 1px 2px rgba(7,11,10,.06),0 12px 32px rgba(7,11,10,.06);max-width:400px;margin:0 auto}
 .th{position:relative;aspect-ratio:9/16;background:#0F2E2B}
 .th video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
@@ -48,6 +53,14 @@ footer{padding:48px 0 40px;color:var(--muted);font-size:13px;text-align:center}
       <a class="dl" id="dl" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Descargar</a>
     </div>
   </div>
+  <div class="vc">
+    <div class="th ph" id="th2"><span class="tx">Entrevista completa</span></div>
+    <div class="vb">
+      <b>Entrevista completa</b>
+      <span>Video completo &middot; sin editar</span>
+      <a class="dl" id="dl2" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Descargar</a>
+    </div>
+  </div>
   <footer>Tape &middot; Ciudad del Este</footer>
 </div>
 <script>
@@ -55,6 +68,12 @@ footer{padding:48px 0 40px;color:var(--muted);font-size:13px;text-align:center}
 const DRIVE = 'https://drive.google.com/file/d/14wkUnReQEKYEoISsHGEiDiQugREw0D5v/view?usp=drivesdk';
 const id = (DRIVE.match(/\/d\/([\w-]{10,})/) || [])[1];
 document.getElementById('dl').href = 'https://drive.usercontent.google.com/download?id=' + encodeURIComponent(id) + '&export=download&confirm=t';
+const DRIVE2 = 'https://drive.google.com/file/d/1GYKqlLG86ngB9t2Ne_iCPfjQk8uzGt3T/view?usp=drivesdk';
+const id2 = (DRIVE2.match(/\/d\/([\w-]{10,})/) || [])[1];
+document.getElementById('dl2').href = 'https://drive.usercontent.google.com/download?id=' + encodeURIComponent(id2) + '&export=download&confirm=t';
+const im = new Image(); im.alt = ''; im.onerror = () => im.remove();
+im.src = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id2) + '&sz=w720';
+document.getElementById('th2').appendChild(im);
 </script>
 </body>
 </html>
