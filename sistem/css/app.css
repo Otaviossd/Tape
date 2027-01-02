@@ -893,4 +893,4 @@ td{padding:13px 16px;border-bottom:1px solid var(--line-2);font-size:13px;}
 /* barra de progresso do envio sempre visível e inteira */
 #delUpStatus .pbar{height:8px;border-radius:99px;background:#E3EDEA;overflow:hidden;margin-top:6px}
 #delUpStatus .pbar i{display:block;height:100%;background:#3FAFA3;border-radius:99px}
-@media (max-width:760px){#delUpStatus .dp{right:16px;bottom:96px}}
+@media (max-width:760px){#delUpStatus .dp{left:12px;right:12px;width:auto;bottom:auto;top:calc(env(safe-area-inset-top,0px) + 10px)}}

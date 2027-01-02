@@ -33,6 +33,12 @@ window.markApproved = async function(kind, id){
   if(!(await askConfirm('Marcar como aprovado?', 'Use quando o cliente já aprovou por outro canal (ex.: WhatsApp). Fica registrado no histórico.', 'Marcar aprovado'))) return;
   await staffSetApproval(kind, id, 'aprovado', 'Aprovado manualmente pela equipe'); toast('Aprovado.', 'ok');
 };
+window.markAllApproved = async function(clientId){
+  const list = S.videoTasks.filter(v=>v.clientId === clientId && v.approval === 'aguardando'); if(!list.length) return;
+  if(!(await askConfirm('Cliente aprovou todos?', `Marca os ${list.length} vídeos de ${clientName(clientId)} que estão aguardando como aprovados. Use quando o cliente aprovou por outro canal (ex.: WhatsApp). Fica registrado no histórico.`, 'Aprovar todos'))) return;
+  for(const v of list) await staffSetApproval('video', v.id, 'aprovado', 'Aprovado manualmente pela equipe');
+  toast(list.length + ' vídeos aprovados.', 'ok');
+};
 window.markPosted = async function(id){
   const v = S.videoTasks.find(x=>x.id === id); if(!v) return;
   const patch = { postedAt: new Date().toISOString() };
@@ -102,8 +108,9 @@ function renderApprovalStrip(){
       ${changes.map(v=>`<div class="appr-item"><div class="appr-item-main"><div class="kb-client"><span class="client-dot" style="background:${clientColor(v.clientId)}"></span>${escapeHtml(clientName(v.clientId))} · ${escapeHtml(v.title || '')}</div>
         <div class="appr-note">“${escapeHtml(v.approvalNote || '(sem texto)')}”</div></div>
         <div class="appr-item-act"><button class="btn btn-primary btn-sm" onclick="delNewVersion('${v.id}')">${icon('film')}Enviar nova versão</button></div></div>`).join('')}</div>` : ''}
-    ${waiting.length ? `<div class="card appr-card"><div class="appr-head">${icon('clock')}<b>Aguardando aprovação do cliente</b><span class="count-pill">${waiting.length}</span></div>
-      <div class="appr-chips">${waiting.slice(0, 18).map(v=>`<span class="chip"><i style="background:${clientColor(v.clientId)}"></i>${escapeHtml(clientName(v.clientId))} · ${escapeHtml(v.title || '')}</span>`).join('')}${waiting.length > 18 ? `<span class="chip">+${waiting.length - 18}</span>` : ''}</div></div>` : ''}
+    ${waiting.length ? `<div class="card appr-card"><div class="appr-head">${icon('clock')}<b>Aguardando aprovação do cliente</b><span class="count-pill">${waiting.length}</span>${filt && waiting.length > 1 ? `<button class="btn btn-outline btn-sm" style="margin-left:auto" onclick="markAllApproved('${filt}')">${icon('check')}Cliente aprovou todos</button>` : ''}</div>
+      ${waiting.slice(0, 40).map(v=>`<div class="appr-item"><div class="appr-item-main"><div class="kb-client"><span class="client-dot" style="background:${clientColor(v.clientId)}"></span>${escapeHtml(clientName(v.clientId))} · ${escapeHtml(v.title || '')}</div></div>
+        <div class="appr-item-act" style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-outline btn-sm" onclick="delNewVersion('${v.id}')">${icon('film')}Nova versão</button><button class="btn btn-primary btn-sm" onclick="markApproved('video','${v.id}')">${icon('check')}Cliente aprovou</button></div></div>`).join('')}</div>` : ''}
   </div>`;
 }
 const _renderKanbanLegacy = renderKanban;

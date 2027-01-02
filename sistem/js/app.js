@@ -491,16 +491,16 @@ function renderDeliveryPanel(){
     </div>
     <div class="field" style="margin:10px 0 0;"><label>Link do Drive (original em alta qualidade)</label><input id="delLink" type="url" placeholder="https://drive.google.com/..."></div>
     ${hasService(c,'social') ? `<div class="field" style="margin:10px 0 0;"><label>Legenda do vídeo <span class="opt">o cliente aprova vídeo e legenda juntos</span></label><textarea id="delCaption" rows="4" placeholder="Escreva a legenda que vai no post"></textarea></div>` : ''}
-    <div class="field" style="margin:10px 0 0;"><label>Arquivo do vídeo (o sistema comprime sozinho para a prévia)</label>
-      <label class="btn btn-outline" style="cursor:pointer;width:100%;justify-content:center;"><svg class="icon"><use href="#ic-folder"/></svg>Escolher arquivo<input type="file" accept="video/*" hidden onchange="delPickFile(this)"></label>
-      <div id="delFileName" style="font-size:12px;color:var(--muted);margin-top:6px;word-break:break-all;">${delPickedFile?escapeHtml(delPickedFile.name):'Nenhum arquivo escolhido'}</div>
+    <div class="field" style="margin:10px 0 0;"><label>Arquivo do vídeo (pode escolher vários: o sistema comprime um por um)</label>
+      <label class="btn btn-outline" style="cursor:pointer;width:100%;justify-content:center;"><svg class="icon"><use href="#ic-folder"/></svg>Escolher vídeo(s)<input type="file" accept="video/*" multiple hidden onchange="delPickFile(this)"></label>
+      <div id="delFileName" style="font-size:12px;color:var(--muted);margin-top:6px;word-break:break-all;">${delPickedFiles.length>1?delPickedFiles.length+' vídeos escolhidos':(delPickedFile?escapeHtml(delPickedFile.name):'Nenhum arquivo escolhido')}</div>
     </div>
     <div class="dp-actions">
       <button class="btn btn-primary" id="delBtn" onclick="delAddFull()" ${delBtnLabel?'disabled':''}>${delBtnLabel?`<span class="spin"></span>${delBtnLabel}`:'<svg class="icon"><use href="#ic-plus"/></svg>Adicionar vídeo'}</button>
       <button class="btn btn-outline" onclick="openShare('${c.id}')"><svg class="icon"><use href="#ic-link"/></svg>Link para o cliente</button>
       <button class="btn btn-ghost" onclick="delPick('')">Voltar</button>
     </div>
-    ${list.length?`<div class="vgrid2">${list.map(v=>{const id=driveIdOf(v.finalLink);return `<div style="border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;"><a href="${escapeHtml(v.finalLink||'#')}" target="_blank" style="display:block;aspect-ratio:9/12;background:#10201d;position:relative;">${v.filePath?`<video muted playsinline preload="metadata" src="${fileUrlOf(v.filePath)}#t=0.1" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;"></video>`:(id?`<img loading="lazy" alt="" src="https://drive.google.com/thumbnail?id=${id}&sz=w320" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" onerror="this.remove()">`:'')}</a><div style="padding:8px 10px;font-size:12.5px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:6px;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(v.title)}</span><button class="btn btn-ghost btn-sm" onclick="deleteVideo('${v.id}')" style="padding:3px 5px;"><svg class="icon" style="width:12px;height:12px;"><use href="#ic-trash"/></svg></button></div><div style="padding:0 10px 10px;">${v.filePath?'<span class="badge badge-ok">Prévia ok</span> ':''}${approvalBadge(v)}${hasService(c,'social') ? (v.caption ? ' <span class="badge badge-ok">Legenda</span>' : ' <span class="badge badge-warn">Sem legenda</span>') : ''} <button class="btn btn-outline btn-sm" style="width:100%;justify-content:center;margin-top:6px;" onclick="delEdit('${v.id}')"><svg class="icon"><use href="#ic-edit"/></svg>${hasService(c,'social') && !v.caption ? 'Editar / pôr legenda' : 'Editar'}</button></div></div>`;}).join('')}</div>`:''}
+    ${list.length?`<div class="vgrid2">${list.map(v=>{const id=driveIdOf(v.finalLink);return `<div style="border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;"><a href="${escapeHtml(v.finalLink||'#')}" target="_blank" style="display:block;aspect-ratio:9/12;background:#10201d;position:relative;">${v.filePath?`<video muted playsinline preload="metadata" src="${fileUrlOf(v.filePath)}#t=0.1" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;"></video>`:(id?`<img loading="lazy" alt="" src="https://drive.google.com/thumbnail?id=${id}&sz=w320" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" onerror="this.remove()">`:'')}</a><div style="padding:8px 10px;font-size:12.5px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:6px;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(v.title)}</span><button class="btn btn-ghost btn-sm" onclick="deleteVideo('${v.id}')" style="padding:3px 5px;"><svg class="icon" style="width:12px;height:12px;"><use href="#ic-trash"/></svg></button></div><div style="padding:0 10px 10px;">${v.filePath?'<span class="badge badge-ok">Prévia ok</span> ':''}${approvalBadge(v)}${hasService(c,'social') ? (v.caption ? ' <span class="badge badge-ok">Legenda</span>' : ' <span class="badge badge-warn">Sem legenda</span>') : ''} <button class="btn btn-outline btn-sm" style="width:100%;justify-content:center;margin-top:6px;" onclick="delEdit('${v.id}')"><svg class="icon"><use href="#ic-edit"/></svg>${hasService(c,'social') && !v.caption ? 'Editar / pôr legenda' : 'Editar'}</button>${['aguardando','alteracao'].includes(v.approval) ? `<div style="display:flex;gap:6px;margin-top:6px;"><button class="btn btn-outline btn-sm" style="flex:1;justify-content:center;padding-left:6px;padding-right:6px;" onclick="delNewVersion('${v.id}')">Nova versão</button><button class="btn btn-primary btn-sm" style="flex:1;justify-content:center;padding-left:6px;padding-right:6px;" onclick="markApproved('video','${v.id}')">Aprovou</button></div>` : ''}</div></div>`;}).join('')}</div>`:''}
   </div>`;
   if(keep.t && document.getElementById('delTitle')) document.getElementById('delTitle').value=keep.t;
   if(keep.l && document.getElementById('delLink')) document.getElementById('delLink').value=keep.l;
@@ -545,13 +545,37 @@ function uploadWithProgress(file, path, onPct){
   });
 }
 let delBtnLabel = null;
-function setBtnLabel(t){
-  delBtnLabel = t;
-  const b=document.getElementById('delBtn'); if(!b) return;
-  b.disabled = !!t;
-  b.innerHTML = t ? `<span class="spin"></span>${t}` : '<svg class="icon"><use href="#ic-plus"/></svg>Adicionar vídeo';
+function setBtnLabel(t){ delBtnLabel = null; } // com a fila, o botão fica sempre livre para adicionar o próximo
+let delQueue = [], delRunning = false, delJobCur = null;
+function delPendingNums(clientId, month){
+  const s = new Set(); [delJobCur, ...delQueue].forEach(j=>{ if(j && j.clientId===clientId && j.month===month && j.reserveNum) s.add(j.reserveNum); }); return s;
 }
+function delQueueHead(){
+  if(!delJobCur) return '';
+  const n = delQueue.length;
+  return `<div style="font-size:11.5px;color:#69706e;margin-bottom:6px;font-weight:600;">${escapeHtml(delJobCur.label)}${n ? ` · mais ${n} na fila (${delQueue.map(j=>escapeHtml(j.label)).join(', ')})` : ''}</div>`;
+}
+function enqueueDelivery(job){
+  delQueue.push(job);
+  if(!delRunning) runDelQueue(); else setUpStatus(delLastUp);
+  try{ renderDeliveryPanel(); }catch(_){}
+}
+async function runDelQueue(){
+  delRunning = true; let ok = 0; const fails = [];
+  while(delQueue.length){
+    delJobCur = delQueue.shift();
+    try{ await delJobCur.run(); ok++; }catch(err){ fails.push(delJobCur.label + ': ' + (err.message || 'erro')); }
+    delJobCur = null;
+  }
+  delRunning = false;
+  if(fails.length) setUpStatus(`<div style="color:#b3261e;font-weight:700;font-size:13px;">Falhou<br>${fails.map(escapeHtml).join('<br>')}</div>`);
+  else { setUpStatus(`<div style="color:#1f7a47;font-weight:700;font-size:13px;">${ok > 1 ? ok + ' vídeos enviados.' : 'Vídeo enviado.'}</div>`); setTimeout(()=>{ if(!delRunning) setUpStatus(''); }, 3500); }
+  try{ renderDeliveryPanel(); }catch(_){}
+}
+let delLastUp = '';
 function setUpStatus(html){
+  delLastUp = html;
+  if(html && delJobCur) html = delQueueHead() + html;
   const b=document.getElementById('delUpStatus'); if(!b) return;
   if(b.parentNode!==document.body) document.body.appendChild(b); // fora de qualquer painel com animação, senão a caixa fica cortada
   b.innerHTML = html ? `<div class="dp" style="margin-top:-6px;">${html}</div>` : '';
@@ -585,9 +609,10 @@ async function compressVideo(file, onPct){
     try{ await ff.deleteFile('out.mp4'); }catch(_){}
   }
 }
-window.delPickFile = function(input){ delPickedFile = input.files[0]||null; const l=document.getElementById('delFileName'); if(l) l.textContent = delPickedFile ? delPickedFile.name : 'Nenhum arquivo escolhido'; };
+let delPickedFiles = [];
+window.delPickFile = function(input){ delPickedFiles = [...(input.files||[])]; delPickedFile = delPickedFiles[0]||null; const l=document.getElementById('delFileName'); if(l) l.textContent = delPickedFiles.length > 1 ? delPickedFiles.length + ' vídeos escolhidos: ' + delPickedFiles.map(f=>f.name).join(', ') : (delPickedFile ? delPickedFile.name : 'Nenhum arquivo escolhido'); };
 window.delAttach = function(id){
-  if(delBusy) return;
+  if(delBusy || delRunning){ alert('Espere terminar os envios que estão na fila.'); return; }
   const v = S.videoTasks.find(x=>x.id===id); if(!v) return;
   const inp = document.createElement('input'); inp.type='file'; inp.accept='video/*';
   inp.onchange = async ()=>{
@@ -614,10 +639,12 @@ function numOptionsHtml(clientId, month, selected, excludeId){
   const c = clientById(clientId); const q = c ? planOf(c).qtyVideo : 0;
   const tasks = S.videoTasks.filter(v=>v.clientId===clientId && vMonth(v)===month && v.id!==excludeId);
   const taken = new Set(tasks.map(v=>vNum(v))); let max=0; tasks.forEach(v=>{ if(vNum(v)>max) max=vNum(v); });
+  const pend = delPendingNums(clientId, month); pend.forEach(n=>{ if(n>max) max=n; });
   const N = q ? Math.max(q,max,selected||0) : Math.max(max+3,6,selected||0);
   let sel = selected;
-  if(!sel){ for(let i=1;i<=N;i++){ if(!taken.has(i)){ sel=i; break; } } if(!sel) sel=N; }
-  let h=''; for(let i=1;i<=N;i++){ h+=`<option value="${i}" ${i===sel?'selected':''}>Vídeo ${pad2(i)}${taken.has(i)?' (já enviado)':''}</option>`; }
+  if(!sel || (pend.has(sel) && !excludeId)){ sel=null; for(let i=1;i<=N+1;i++){ if(!taken.has(i) && !pend.has(i)){ sel=i; break; } } if(!sel) sel=N; }
+  const NN = Math.max(N, sel);
+  let h=''; for(let i=1;i<=NN;i++){ h+=`<option value="${i}" ${i===sel?'selected':''}>Vídeo ${pad2(i)}${pend.has(i)?' (na fila)':(taken.has(i)?' (já enviado)':'')}</option>`; }
   return h;
 }
 async function saveDelivery({clientId, month, number, title, link, file, existing, caption, dropOldLink}){
@@ -646,7 +673,7 @@ async function saveDelivery({clientId, month, number, title, link, file, existin
   }
   data.finalLink = finalLink;
   if(!existing){ data.approval = 'aguardando'; }
-  else if((file || capChanged || (finalLink && finalLink !== existing.finalLink)) && ['alteracao','aprovado'].includes(existing.approval)){
+  else if((file || capChanged || (finalLink && finalLink !== existing.finalLink)) && ['alteracao','aprovado','aguardando'].includes(existing.approval)){
     data.approval = 'aguardando'; data.approvalNote = null; data.postedAt = null;
     data.approvalLog = [...(existing.approvalLog||[]), {at:new Date().toISOString(), action:'resubmitted', by:'staff'}];
   }
@@ -660,30 +687,39 @@ async function saveDelivery({clientId, month, number, title, link, file, existin
   if(oldPath){ try{ await sb.storage.from('entregas').remove([oldPath]); }catch(_){} }
 }
 window.delAddFull = async function(){
-  if(delBusy) return;
   const clientId = document.getElementById('videoClientFilter').value; if(!clientId) return;
-  const link = (document.getElementById('delLink').value||'').trim();
+  let link = (document.getElementById('delLink').value||'').trim();
   const typed = (document.getElementById('delTitle').value||'').trim();
   const number = +document.getElementById('delNum').value;
-  const file = delPickedFile;
-  if(!link && !file){ alert('Cole o link do Drive e/ou escolha o arquivo do vídeo.'); return; }
+  const files = delPickedFiles.length ? delPickedFiles.slice() : (delPickedFile ? [delPickedFile] : []);
+  const month = delMonth;
+  if(!link && !files.length){ alert('Cole o link do Drive e/ou escolha o arquivo do vídeo.'); return; }
   if(link && !/^https?:\/\//i.test(link)){ alert('Cole o link completo do Drive (https://...).'); return; }
-  if(!link && !confirm('Sem o link do Drive, o cliente NÃO poderá baixar o original (só assistir a prévia). Continuar mesmo assim?')) return;
-  const existing = S.videoTasks.find(v=>v.clientId===clientId && vMonth(v)===delMonth && vNum(v)===number);
-  if(existing && !confirm('O Vídeo '+pad2(number)+' já foi enviado. Substituir pelo novo?')) return;
-  delBusy = true; setBtnLabel('Iniciando...');
-  try{
-    const capEl = document.getElementById('delCaption');
-    await saveDelivery({clientId, month:delMonth, number, title: typed || ('Vídeo '+pad2(number)), link, file, existing, caption: capEl ? capEl.value.trim() : undefined});
-    if(capEl) capEl.value = '';
-    delPickedFile = null; delNumSel = null;
-    document.getElementById('delTitle').value=''; document.getElementById('delLink').value='';
-    const l=document.getElementById('delFileName'); if(l) l.textContent='Nenhum arquivo escolhido';
-    setUpStatus('<div style="color:#1f7a47;font-weight:700;font-size:13px;">Vídeo adicionado.</div>'); setTimeout(()=>setUpStatus(''),3000);
-    renderDeliveryPanel();
-  }catch(err){
-    setUpStatus(`<div style="color:#b3261e;font-weight:700;font-size:13px;">Falhou: ${escapeHtml(err.message||'erro')}</div>`);
-  }finally{ delBusy=false; setBtnLabel(null); }
+  const capEl = document.getElementById('delCaption');
+  const caption = capEl ? capEl.value.trim() : undefined;
+  const pend = delPendingNums(clientId, month);
+  const taken = n => S.videoTasks.some(v=>v.clientId===clientId && vMonth(v)===month && vNum(v)===n);
+  const nums = [number];
+  for(let i=1;i<files.length;i++){ let n = nums[nums.length-1]+1; while(taken(n) || pend.has(n) || nums.includes(n)) n++; nums.push(n); }
+  if(pend.has(number)){ alert('O Vídeo '+pad2(number)+' já está na fila. Escolha outro número.'); return; }
+  if(files.length > 1){
+    if(!confirm(`Vou subir ${files.length} vídeos em sequência: ${nums.map(n=>'Vídeo '+pad2(n)).join(', ')}.\n\nO link do Drive de cada um você cola depois em "Editar". Continuar?`)) return;
+    link = '';
+  } else if(!link && !confirm('Sem o link do Drive, o cliente NÃO poderá baixar o original (só assistir a prévia). Continuar mesmo assim?')) return;
+  if(taken(number) && !confirm('O Vídeo '+pad2(number)+' já foi enviado. Substituir pelo novo?')) return;
+  const list = files.length ? files : [null];
+  list.forEach((file, i)=>{
+    const n = nums[i] || number;
+    enqueueDelivery({ clientId, month, reserveNum:n, label:'Vídeo '+pad2(n), run: async ()=>{
+      const existing = S.videoTasks.find(v=>v.clientId===clientId && vMonth(v)===month && vNum(v)===n);
+      await saveDelivery({clientId, month, number:n, title: (list.length===1 && typed) ? typed : ('Vídeo '+pad2(n)), link, file, existing, caption: list.length===1 ? caption : undefined});
+    }});
+  });
+  // formulário livre na hora para o próximo vídeo
+  if(capEl) capEl.value = '';
+  delPickedFile = null; delPickedFiles = []; delNumSel = null;
+  document.getElementById('delTitle').value=''; document.getElementById('delLink').value='';
+  renderDeliveryPanel();
 };
 let deNewVersion = false;
 // "Enviar nova versão": mesmo formulário, pedindo o vídeo novo E o link novo do Drive
@@ -703,7 +739,6 @@ window.delEdit = function(id){
 };
 document.getElementById('delEditForm').addEventListener('submit', async e=>{
   e.preventDefault();
-  if(delBusy) return;
   const id = document.getElementById('deId').value;
   const v = S.videoTasks.find(x=>x.id===id); if(!v) return;
   const link = document.getElementById('deLink').value.trim();
@@ -721,16 +756,15 @@ document.getElementById('delEditForm').addEventListener('submit', async e=>{
   const typed = document.getElementById('deTitle').value.trim();
   const autoOld = 'Vídeo '+pad2(vNum(v));
   const title = (typed && typed!==autoOld) ? typed : ('Vídeo '+pad2(number));
+  const soc = hasService(clientById(v.clientId), 'social');
+  const caption = soc ? document.getElementById('deCaption').value.trim() : undefined;
+  const dropOldLink = deNewVersion;
   closeModal('modalDelEdit');
-  delBusy = true;
-  try{
-    const soc = hasService(clientById(v.clientId), 'social');
-    await saveDelivery({clientId:v.clientId, month, number, title, link, file, existing:v, caption: soc ? document.getElementById('deCaption').value.trim() : undefined, dropOldLink: deNewVersion});
+  enqueueDelivery({ clientId:v.clientId, month, reserveNum: null, label: (dropOldLink ? 'Nova versão · ' : '') + (v.title || ('Vídeo '+pad2(vNum(v)))), run: async ()=>{
+    const cur = S.videoTasks.find(x=>x.id===id) || v;
+    await saveDelivery({clientId:v.clientId, month, number, title, link, file, existing:cur, caption, dropOldLink});
     if(other){ await db.collection('video_tasks').doc(other.id).update({number:vNum(v), title: (other.title===('Vídeo '+pad2(vNum(other))))?('Vídeo '+pad2(vNum(v))):other.title}); }
-    setUpStatus('<div style="color:#1f7a47;font-weight:700;font-size:13px;">Entrega atualizada.</div>'); setTimeout(()=>setUpStatus(''),3000);
-  }catch(err){
-    setUpStatus(`<div style="color:#b3261e;font-weight:700;font-size:13px;">Falhou: ${escapeHtml(err.message||'erro')}</div>`);
-  }finally{ delBusy=false; setBtnLabel(null); }
+  }});
 });
 function renderKanban(){
   renderDeliveryPanel();
